@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Python virtual environment
+gif-env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Temp / generated files
+*.gif
+*.tmp

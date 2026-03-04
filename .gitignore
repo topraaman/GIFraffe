@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# Python virtual environment (bundled inside app — not committed)
+GIFraffe.app/Contents/Resources/gif-env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Temp / generated files
+*.gif
+*.tmp

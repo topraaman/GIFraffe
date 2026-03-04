@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# GIFraffe Launcher
+# Resolves all paths dynamically — no hardcoded usernames or machine-specific paths
+
+# Log all output for debugging
+LOGFILE="$HOME/Library/Logs/GIFraffe.log"
+exec > "$LOGFILE" 2>&1
+echo "[$(date)] GIFraffe launcher started"
+
+# Directory containing this launcher script (inside GIFraffe.app/Contents/MacOS/)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# .app bundle root is two levels up from MacOS/ (Contents/ → .app/)
+APP_BUNDLE="$(dirname "$(dirname "$SCRIPT_DIR")")"
+
+# Project root is the folder containing GIFraffe.app (the git repo root)
+PROJECT_ROOT="$(dirname "$APP_BUNDLE")"
+
+# Venv lives inside the bundle — no Desktop permission needed
+VENV_DIR="$APP_BUNDLE/Contents/Resources/gif-env"
+
+echo "[$(date)] PROJECT_ROOT=$PROJECT_ROOT"
+
+# Locate Python: prefer bundled venv, fall back to system Python 3
+VENV_PYTHON="$VENV_DIR/bin/python3"
+if [ -x "$VENV_PYTHON" ]; then
+    PYTHON="$VENV_PYTHON"
+    echo "[$(date)] Using venv Python: $PYTHON"
+elif command -v python3 &>/dev/null; then
+    PYTHON="$(command -v python3)"
+    echo "[$(date)] Using system Python: $PYTHON"
+else
+    osascript -e 'display dialog "Python 3 is required but was not found.\n\nInstall it via: brew install python" buttons {"OK"} default button "OK" with icon stop with title "GIFraffe"'
+    exit 1
+fi
+
+# Ensure Homebrew and common tool paths are available (macOS .app bundles get a minimal PATH)
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+# Main script lives at the project root
+MAIN_SCRIPT="$PROJECT_ROOT/gif_maker_pro.py"
+if [ ! -f "$MAIN_SCRIPT" ]; then
+    osascript -e 'display dialog "Could not find gif_maker_pro.py.\n\nMake sure GIFraffe.app is inside the gifraffe project folder." buttons {"OK"} default button "OK" with icon stop with title "GIFraffe"'
+    exit 1
+fi
+
+cd "$PROJECT_ROOT" || exit 1
+
+echo "[$(date)] Launching gif_maker_pro.py"
+exec "$PYTHON" "$MAIN_SCRIPT"
